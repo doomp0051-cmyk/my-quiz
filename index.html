@@ -1,0 +1,1612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🏆 Win in Quiz – എന്റെ വക ഒരു സംഭാവന</title>
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js">
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+    body {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      background: #0b0f1e;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+    img,
+    iframe {
+      -webkit-user-drag: none;
+      user-drag: none;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 2.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 25px 50px -8px rgba(0, 0, 0, 0.6);
+    }
+    .btn-ripple {
+      position: relative;
+      overflow: hidden;
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-ripple:active {
+      transform: scale(0.96);
+    }
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.4);
+      transform: scale(0);
+      animation: rippleAnim 0.5s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+    .fade-in {
+      animation: fadeUp 0.5s ease;
+    }
+    @keyframes fadeUp {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .particle-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 215, 0, 0.2);
+      border-radius: 50%;
+      animation: floatParticle 18s infinite;
+    }
+    @keyframes floatParticle {
+      0% {
+        transform: translate(0, 0) scale(0);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.8;
+      }
+      80% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translate(60px, -300px) scale(1.5);
+        opacity: 0;
+      }
+    }
+    .lock-icon {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 999;
+      font-size: 24px;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px 14px;
+      border-radius: 40px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .lock-icon:hover {
+      color: #fff;
+      background: rgba(251, 215, 0, 0.15);
+    }
+    .page {
+      display: none;
+      width: 100%;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+    }
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .login-card {
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem 1.8rem;
+      margin: 1rem;
+    }
+    .login-card h1 {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.25rem;
+    }
+    .login-card p {
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 1.8rem;
+    }
+    .input-group {
+      margin-bottom: 1.2rem;
+    }
+    .input-group label {
+      display: block;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+    .input-group input,
+    .input-group textarea {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 40px;
+      color: #fff;
+      font-size: 1rem;
+      transition: 0.2s;
+      outline: none;
+    }
+    .input-group input:focus,
+    .input-group textarea:focus {
+      border-color: #fbbf24;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .input-group textarea {
+      resize: vertical;
+      min-height: 60px;
+      border-radius: 24px;
+    }
+    .btn-gold {
+      background: linear-gradient(145deg, #fbbf24, #f59e0b);
+      border: none;
+      padding: 16px;
+      width: 100%;
+      border-radius: 60px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0b0f1e;
+      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.25);
+      transition: 0.2s;
+    }
+    .btn-gold:active {
+      transform: scale(0.96);
+    }
+    .btn-gold:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .quiz-container {
+      max-width: 820px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .timer-box {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 8px 20px;
+      border-radius: 40px;
+      border: 1px solid rgba(255, 215, 0, 0.2);
+      font-size: 1.2rem;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .timer-box.warning {
+      color: #ef4444;
+      border-color: #ef4444;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 40px;
+      height: 10px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      border-radius: 40px;
+      transition: width 0.3s ease;
+    }
+    .progress-label {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      text-align: right;
+      margin-top: 4px;
+    }
+    .question-card {
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(8px);
+      border-radius: 32px;
+      padding: 1.8rem;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: 0.25s;
+    }
+    .question-text {
+      color: #fff;
+      font-size: 1.3rem;
+      font-weight: 500;
+      margin-bottom: 1.4rem;
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 60px;
+      padding: 14px 22px;
+      margin-bottom: 10px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      transition: 0.15s;
+      cursor: pointer;
+    }
+    .option-btn.selected {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: #fbbf24;
+    }
+    .submit-btn {
+      background: #fbbf24;
+      border: none;
+      padding: 16px;
+      width: 100%;
+      border-radius: 60px;
+      font-weight: 700;
+      color: #0b0f1e;
+      font-size: 1.1rem;
+      margin-top: 10px;
+    }
+    .result-box {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 32px;
+      padding: 2rem;
+      max-width: 600px;
+      width: 100%;
+      color: #fff;
+      text-align: center;
+    }
+    .result-number {
+      font-size: 4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stars {
+      font-size: 2.4rem;
+      letter-spacing: 6px;
+    }
+    .admin-panel {
+      max-width: 1200px;
+      width: 100%;
+      padding: 1rem;
+    }
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .admin-tab {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 22px;
+      border-radius: 40px;
+      color: #cbd5e1;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .admin-tab.active {
+      background: rgba(251, 191, 36, 0.15);
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
+    .admin-section {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 32px;
+      padding: 1.5rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+    }
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 1rem;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      text-align: left;
+    }
+    th {
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .btn-sm {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 6px 14px;
+      border-radius: 30px;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      color: #ef4444;
+    }
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.35);
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    .modal-content {
+      background: #1e293b;
+      padding: 2rem;
+      border-radius: 40px;
+      max-width: 400px;
+      width: 90%;
+      color: #fff;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 40px;
+      color: #fff;
+      margin: 8px 0;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .text-gold {
+      color: #fbbf24;
+    }
+    .text-red {
+      color: #ef4444;
+    }
+    .bg-black-full {
+      background: #000;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem;
+    }
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .copy-btn {
+      background: #334155;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: #fff;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+    .redeem-claimed {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid #ef4444;
+      padding: 20px;
+      border-radius: 40px;
+      margin-top: 15px;
+    }
+    .redeem-claimed p {
+      color: #ef4444;
+      font-size: 1.1rem;
+    }
+    .redeem-dashboard {
+      background: rgba(251, 191, 36, 0.08);
+      border: 1px solid #fbbf24;
+      padding: 20px;
+      border-radius: 40px;
+      margin-top: 15px;
+    }
+    .redeem-dashboard h3 {
+      color: #fbbf24;
+      margin-bottom: 10px;
+    }
+    .winner-highlight {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      background: #0b0f1e;
+    }
+    .loading-spinner {
+      width: 80px;
+      height: 80px;
+      border: 4px solid rgba(251, 191, 36, 0.1);
+      border-top: 4px solid #fbbf24;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 30px;
+    }
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+    .loading-text {
+      color: #fbbf24;
+      font-size: 1.5rem;
+      font-weight: 600;
+      text-align: center;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    .loading-subtext {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 1rem;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .loading-dots::after {
+      content: '';
+      animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0% {
+        content: '';
+      }
+      25% {
+        content: '.';
+      }
+      50% {
+        content: '..';
+      }
+      75% {
+        content: '...';
+      }
+      100% {
+        content: '';
+      }
+    }
+    @media (max-width:480px) {
+      .login-card {
+        padding: 1.5rem 1rem;
+      }
+      .question-text {
+        font-size: 1.1rem;
+      }
+      .loading-text {
+        font-size: 1.2rem;
+      }
+    }
+    .winner-locked {
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at 20% 30%, #1e1b2e, #0b0f1e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .winner-locked .glass {
+      max-width: 600px;
+      width: 100%;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      animation: fadeUp 0.7s ease;
+    }
+    .winner-locked .glass h1 {
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+    }
+    .winner-locked .glass .big-emoji {
+      font-size: 4rem;
+      display: block;
+      margin-bottom: 10px;
+    }
+    .winner-locked .glass .winner-name {
+      color: #fbbf24;
+      font-weight: 700;
+      font-size: 1.6rem;
+    }
+
+    /* ----- music toggle button ----- */
+    .music-toggle {
+      position: fixed;
+      top: 80px;
+      right: 22px;
+      z-index: 999;
+      font-size: 26px;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      transition: 0.2s;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 14px;
+      border-radius: 50%;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      line-height: 1;
+      display: none; /* hidden by default, shown on quiz page */
+    }
+    .music-toggle:hover {
+      color: #fff;
+      background: rgba(251, 215, 0, 0.2);
+    }
+    .music-toggle.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="particle-bg" id="particles"></div>
+  <div class="lock-icon" id="lockIcon">🔒</div>
+  <!-- music toggle button -->
+  <div class="music-toggle" id="musicToggle" title="Mute / Unmute">🔊</div>
+
+  <!-- LOGIN -->
+  <div id="loginPage" class="page active">
+    <div class="login-card glass fade-in">
+      <h1>🏆 Win in Quiz</h1>
+      <p>Sambhavan Nedu • Enter your details</p>
+      <div class="input-group"><label>👤 User Name *</label><input id="userName" placeholder="Your name" required></div>
+      <div class="input-group"><label>📱 Phone Number *</label><input id="phoneNumber" placeholder="Phone" type="tel" required></div>
+      <div class="input-group"><label>🎓 Admission Number *</label><input id="admissionNo" placeholder="Admission No" required></div>
+      <div class="input-group"><label>✉️ Message to Ismayil EK (optional)</label><textarea id="userMessage" placeholder="Max 50 characters" maxlength="50"></textarea></div>
+      <button class="btn-gold btn-ripple" id="startQuizBtn">🚀 Start Quiz</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quizPage" class="page">
+    <div class="quiz-container">
+      <div class="quiz-header"><span style="font-weight:600;color:#fff;">📝 Quiz</span><span class="timer-box" id="timerDisplay">15:00</span></div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+      <div class="progress-label" id="progressLabel">0 / 35</div>
+      <div id="quizCards"></div>
+      <button class="submit-btn btn-ripple" id="submitQuizBtn">✅ Submit Quiz</button>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingPage" class="page">
+    <div class="loading-container">
+      <div class="loading-icon">🔍</div>
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Ismayil EK is checking your answers<span class="loading-dots"></span></div>
+      <div class="loading-subtext">Please wait while we verify your responses</div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultPage" class="page">
+    <div class="result-box glass"><h2 style="margin-bottom:10px;">📊 Your Score</h2>
+      <div class="stars" id="starsDisplay">⭐⭐⭐⭐⭐</div>
+      <div class="result-number" id="scoreDisplay">0/35</div>
+      <div style="display:flex;justify-content:center;gap:30px;margin:20px 0;flex-wrap:wrap;"><span>✅ <span id="correctCount">0</span></span><span>❌ <span id="wrongCount">0</span></span><span>⏭️ <span id="skippedCount">0</span></span></div>
+      <div style="font-size:1.2rem;">Accuracy: <span id="percentDisplay">0%</span></div>
+      <div id="reviewAnswers" style="margin-top:20px;text-align:left;max-height:300px;overflow-y:auto;"></div>
+      <button class="btn-gold" style="margin-top:20px;" id="resultActionBtn">Continue</button>
+    </div>
+  </div>
+
+  <!-- WINNER (redeem) -->
+  <div id="winnerPage" class="page">
+    <div class="result-box glass" style="position:relative;overflow:hidden;">
+      <h1>🎉 Congratulations!</h1>
+      <p style="font-size:1.3rem;">You Won.</p>
+      <div id="winnerVerification" style="margin:20px 0;">
+        <div class="input-group"><label>Enter Name *</label><input id="winnerName" placeholder="Full name"></div>
+        <div class="input-group"><label>Phone Number *</label><input id="winnerPhone" placeholder="Phone"></div>
+        <button class="btn-gold" id="verifyWinnerBtn">Show Redeem Code</button>
+      </div>
+      <div id="redeemCodeArea" class="hidden" style="background:rgba(0,0,0,0.3);padding:20px;border-radius:40px;margin-top:15px;">
+        <span style="font-size:1.6rem;font-weight:700;" id="redeemCodeDisplay">XXXX-XXXX</span>
+        <button class="copy-btn" id="copyRedeemBtn">📋 Copy</button>
+        <div id="copySuccessMsg" class="hidden" style="color:#22c55e;margin-top:8px;">✅ Redeem Code Copied Successfully</div>
+        <button class="btn-gold hidden" id="continueToPlayBtn" style="margin-top:12px;background:#22c55e;border-color:#22c55e;">▶ Continue to Google Play</button>
+      </div>
+      <div id="redeemClaimedMsg" class="hidden redeem-claimed">
+        <p>⚠️ This redeem code has already been claimed by another user.</p>
+        <p style="font-size:0.9rem;color:#94a3b8;margin-top:8px;">Only the first winner can claim the prize.</p>
+      </div>
+      <button class="btn-gold" style="margin-top:20px;background:#475569;" id="winnerBackBtn">Back</button>
+    </div>
+  </div>
+
+  <!-- WINNER LOCKED (full screen malayalam) -->
+  <div id="winnerLockedPage" class="page">
+    <div class="winner-locked">
+      <div class="glass">
+        <span class="big-emoji">🏆</span>
+        <h1>സമ്മാനം ഇതിനകം ലഭിച്ചു!</h1>
+        <p style="font-size:1.8rem;margin:20px 0;">എടാ കഴിവില്ലാത്തവനെ... 😆</p>
+        <p style="font-size:1.3rem;">നിന്നെക്കാൾ മുമ്പ് <span class="winner-name" id="lockedWinnerName">[Winner Name]</span> അവൻ സമ്മാനം കൊണ്ടുപോയടാ!</p>
+        <button class="btn-gold" style="margin-top:30px;background:#475569;" id="lockedBackBtn">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NON-WINNER -->
+  <div id="nonWinnerPage" class="page"><div class="result-box glass"><h2>😞 You lost this match.</h2><button class="btn-gold" style="margin-top:20px;" id="nonWinnerBackBtn">Back</button></div></div>
+
+  <!-- TIMEOUT -->
+  <div id="timeoutPage" class="page" style="background:#000;min-height:100vh;display:none;align-items:center;justify-content:center;color:#fff;text-align:center;padding:2rem;"><div><h1 style="font-size:2.2rem;">⏰ Time's Up</h1><p style="font-size:1.4rem;margin-top:1rem;">The remaining college students are the winners of this quiz.</p></div></div>
+
+  <!-- ADMIN MODAL -->
+  <div class="modal" id="adminModal"><div class="modal-content"><h2>🔐 Admin Access</h2><input type="password" id="adminPassInput" placeholder="Enter password"><button class="btn-gold" style="margin-top:12px;" id="adminLoginBtn">Login</button><button style="background:transparent;border:none;color:#94a3b8;margin-top:8px;" id="adminModalClose">Close</button></div></div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel" class="page" style="padding-top:80px;">
+    <div class="admin-panel">
+      <div class="admin-tabs"><span class="admin-tab active" data-tab="dashboard">📊 Dashboard</span><span class="admin-tab" data-tab="users">👥 Users</span><span class="admin-tab" data-tab="messages">💬 Messages</span><span class="admin-tab" data-tab="winners">🏆 Winners</span><span class="admin-tab" data-tab="results">📈 Results</span><span class="admin-tab" data-tab="password">🔑 Password</span><span class="admin-tab" data-tab="redeem">🎁 Redeem Code</span></div>
+      <div id="adminContent" class="admin-section"><p>Loading...</p></div>
+    </div>
+  </div>
+
+  <!-- hidden audio element -->
+  <audio id="bgMusic" loop preload="auto" style="display:none;">
+    <source src="https://res.cloudinary.com/de2gy0rpd/video/upload/v1785223006/Top_Malayalam_Rap_Songs_2026_Vedan_Fejo_Dabzee_MHR_Lil_Payyan_Malayalam_Rap_Jukebox_fyybeu.mp3" type="audio/mpeg">
+    Your browser does not support the audio element.
+  </audio>
+
+  <script>
+    // ----- FIREBASE -----
+    const firebaseConfig = {
+      apiKey: "AIzaSyA-hnwPKR_sY50x6RqWzRRB83Hl4dnPfdQ",
+      authDomain: "w-f72c6.firebaseapp.com",
+      projectId: "w-f72c6",
+      storageBucket: "w-f72c6.firebasestorage.app",
+      messagingSenderId: "1079815619322",
+      appId: "1:1079815619322:web:a15298b48d37624262ff43",
+      measurementId: "G-VV6JZX5JCZ"
+    };
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // ----- BACKGROUND MUSIC SYSTEM -----
+    (function initMusic() {
+      const audio = document.getElementById('bgMusic');
+      const toggleBtn = document.getElementById('musicToggle');
+      let isMuted = false;
+
+      try {
+        const saved = localStorage.getItem('quizMusicMuted');
+        if (saved === 'true') {
+          isMuted = true;
+          audio.muted = true;
+          toggleBtn.textContent = '🔇';
+        } else {
+          audio.muted = false;
+          toggleBtn.textContent = '🔊';
+        }
+      } catch (e) { /* ignore */ }
+
+      audio.volume = 0.2;
+
+      function updateToggleVisibility() {
+        const quizPage = document.getElementById('quizPage');
+        if (quizPage.classList.contains('active')) {
+          toggleBtn.classList.add('visible');
+        } else {
+          toggleBtn.classList.remove('visible');
+        }
+      }
+
+      const observer = new MutationObserver(() => {
+        updateToggleVisibility();
+        const quizPage = document.getElementById('quizPage');
+        if (!quizPage.classList.contains('active')) {
+          if (!audio.paused) {
+            audio.pause();
+          }
+        }
+      });
+      document.querySelectorAll('.page').forEach(p => {
+        observer.observe(p, { attributes: true, attributeFilter: ['class'] });
+      });
+
+      const origShowPage = window.showPage;
+      window.showPage = function(pageId) {
+        if (origShowPage) origShowPage(pageId);
+        updateToggleVisibility();
+        const quizPage = document.getElementById('quizPage');
+        if (!quizPage.classList.contains('active')) {
+          if (!audio.paused) audio.pause();
+        }
+      };
+
+      toggleBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        isMuted = !isMuted;
+        audio.muted = isMuted;
+        toggleBtn.textContent = isMuted ? '🔇' : '🔊';
+        try {
+          localStorage.setItem('quizMusicMuted', String(isMuted));
+        } catch (e) { /* ignore */ }
+        if (!isMuted && audio.paused) {
+          audio.play().catch(() => {});
+        }
+      });
+
+      window._quizMusic = {
+        start: function() {
+          const quizPage = document.getElementById('quizPage');
+          if (!quizPage.classList.contains('active')) return;
+          if (!audio.muted) {
+            audio.play().catch(e => console.log('Audio play failed:', e));
+          }
+          toggleBtn.classList.add('visible');
+        },
+        stop: function() {
+          audio.pause();
+          audio.currentTime = 0;
+          toggleBtn.classList.remove('visible');
+        },
+        pause: function() {
+          audio.pause();
+        },
+        resume: function() {
+          if (!audio.muted && document.getElementById('quizPage').classList.contains('active')) {
+            audio.play().catch(() => {});
+          }
+        }
+      };
+
+      updateToggleVisibility();
+    })();
+
+    // ----- QUESTIONS (35) -----
+    const questions = [
+      { q: "Which tennis player completed the 'Golden Slam'?", a: "Serena Williams", b: "Novak Djokovic", c: "Steffi Graf",
+        d: "Margaret Court", correct: 2 },
+      { q: "In Formula 1, what color flag indicates the race has been stopped?", a: "Yellow", b: "Black", c: "Blue",
+        d: "Red", correct: 3 },
+      { q: "Which country won the first-ever ICC Champions Trophy in 1998?", a: "India", b: "Australia", c: "South Africa",
+        d: "Pakistan", correct: 2 },
+      { q: "Which nation has won the most Rugby World Cup titles (as of 2025)?", a: "England", b: "New Zealand",
+        c: "South Africa", d: "Australia", correct: 2 },
+      { q: "Which athlete is known as the 'Flying Sikh'?", a: "Neeraj Chopra", b: "Milkha Singh", c: "P. T. Usha",
+        d: "Anju Bobby George", correct: 1 },
+      { q: "What is the diameter of a basketball hoop?", a: "16 inches", b: "18 inches", c: "20 inches", d: "22 inches",
+        correct: 1 },
+      { q: "Which country won the inaugural FIFA Women's World Cup in 1991?", a: "Germany", b: "Norway", c: "Brazil",
+        d: "United States", correct: 3 },
+      { q: "What is our class union name?", a: "Uswa", b: "Hikma", c: "Noor Mates", d: "Alif", correct: 0 },
+      { q: "What is the SI unit of electric capacitance?", a: "Ohm", b: "Henry", c: "Tesla", d: "Farad", correct: 3 },
+      { q: "Which scientist proposed the uncertainty principle?", a: "Albert Einstein", b: "Erwin Schrödinger",
+        c: "Niels Bohr", d: "Werner Heisenberg", correct: 3 },
+      { q: "Who invented the World Wide Web?", a: "Bill Gates", b: "Steve Jobs", c: "Vinton Cerf", d: "Tim Berners-Lee",
+        correct: 3 },
+      { q: "Who is credited with inventing the telephone?", a: "Thomas Edison", b: "Nikola Tesla", c: "Guglielmo Marconi",
+        d: "Alexander Graham Bell", correct: 3 },
+      { q: "Who invented the first practical incandescent light bulb?", a: "Nikola Tesla", b: "Michael Faraday",
+        c: "James Watt", d: "Thomas Alva Edison", correct: 3 },
+      { q: "Who invented the AC induction motor?", a: "Thomas Edison", b: "James Clerk Maxwell", c: "Benjamin Franklin",
+        d: "Nikola Tesla", correct: 3 },
+      { q: "Which scientist developed the first successful vaccine?", a: "Louis Pasteur", b: "Robert Koch",
+        c: "Alexander Fleming", d: "Edward Jenner", correct: 3 },
+      { q: "Who discovered penicillin?", a: "Louis Pasteur", b: "Joseph Lister", c: "Robert Koch", d: "Alexander Fleming",
+        correct: 3 },
+      { q: "Who is known as the 'Father of Computer Science'?", a: "Charles Babbage", b: "John von Neumann",
+        c: "Bill Gates", d: "Alan Turing", correct: 3 },
+      { q: "Who developed the Linux operating system?", a: "Microsoft", b: "IBM", c: "Apple", d: "Linus Torvalds",
+        correct: 3 },
+      { q: "Which data structure follows the FIFO principle?", a: "Stack", b: "Tree", c: "Linked List", d: "Queue",
+        correct: 3 },
+      { q: "Which programming language is considered the first object-oriented programming language?", a: "C++",
+        b: "Java", c: "Python", d: "Simula", correct: 3 },
+      { q: "What is the value of π (pi) rounded to four decimal places?", a: "3.1415", b: "3.1414", c: "3.1417",
+        d: "3.1416", correct: 3 },
+      { q: "Who is known as the 'Father of Geometry'?", a: "Archimedes", b: "Pythagoras", c: "Aristotle", d: "Euclid",
+        correct: 3 },
+      { q: "What is the square root of 1444?", a: "36", b: "37", c: "38", d: "39", correct: 2 },
+      { q: "What is the sum of the interior angles of a hexagon?", a: "540°", b: "720°", c: "900°", d: "1080°",
+        correct: 1 },
+      { q: "Which number is known as Euler's number?", a: "1.414", b: "3.1416", c: "0.577", d: "2.71828", correct: 3 },
+      { q: "Who created this website?", a: "Ismayil EK", b: "Jalal", c: "Asif", d: "Hibathu Rahman", correct: 0 },
+      { q: "What is the next prime number after 97?", a: "98", b: "99", c: "100", d: "101", correct: 3 },
+      { q: "What does NRIC stand for?", a: "National Research Islamic College", b: "New Rashad Islamic Centre",
+        c: "Nahjurrashad Islamic College Chamakkala", d: "Northern Regional Islamic College", correct: 2 },
+      { q: "In which place is Nahjurrashad Islamic College located?", a: "Kochi", b: "Thrissur", c: "Chamakkala",
+        d: "Calicut", correct: 2 },
+      { q: "What is the primary mission of the college?", a: "Sports training", b: "Industrial education",
+        c: "Islamic and modern education", d: "Medical education", correct: 2 },
+      { q: "Approximately how many books are available in the college library?", a: "2,000", b: "3,000", c: "6,500",
+        d: "10,000", correct: 2 },
+      { q: "What is 25²?", a: "575", b: "625", c: "650", d: "675", correct: 1 },
+      { q: "A century contains how many years?", a: "10", b: "50", c: "1,000", d: "100", correct: 3 },
+      { q: "What is the cube of 12?", a: "144", b: "1212", c: "1331", d: "1728", correct: 3 },
+      { q: "Which mathematician formulated the famous theorem about right-angled triangles?", a: "Euclid",
+        b: "Archimedes", c: "Isaac Newton", d: "Pythagoras", correct: 3 }
+    ];
+
+    // ----- STATE -----
+    let currentUser = null,
+      selectedAnswers = new Array(35).fill(null),
+      timer = null,
+      timeLeft = 900,
+      quizActive = false;
+    let winnerRedeemCode = '';
+    let firstWinnerData = null;
+    let currentRedeemDocId = null;
+
+    // ----- DOM REFS -----
+    const $ = id => document.getElementById(id);
+    const loginPage = $('loginPage'),
+      quizPage = $('quizPage'),
+      loadingPage = $('loadingPage'),
+      resultPage = $('resultPage'),
+      winnerPage = $('winnerPage'),
+      winnerLockedPage = $('winnerLockedPage'),
+      nonWinnerPage = $('nonWinnerPage'),
+      timeoutPage = $('timeoutPage'),
+      adminPanel = $('adminPanel');
+    const lockIcon = $('lockIcon'),
+      adminModal = $('adminModal'),
+      adminPassInput = $('adminPassInput');
+
+    // ----- PARTICLES -----
+    (function initParticles() {
+      for (let i = 0; i < 20; i++) {
+        let p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 15 + 's';
+        p.style.width = p.style.height = (2 + Math.random() * 6) + 'px';
+        document.getElementById('particles').appendChild(p);
+      }
+    })();
+
+    // ----- RIPPLE -----
+    document.addEventListener('click', function(e) {
+      const el = e.target.closest('.btn-ripple');
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple-effect';
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      el.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 500);
+    });
+
+    // ----- ANTI-COPY -----
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && (e.key === 'c' || e.key === 'C' || e.key === 'u' || e.key === 'U' || e.key === 'a' || e.key ===
+          'A' || e.key === 'x' || e.key === 'X' || e.key === 's' || e.key === 'S')) {
+        e.preventDefault();
+        return false;
+      }
+    });
+    document.addEventListener('dragstart', e => e.preventDefault());
+    document.addEventListener('selectstart', e => e.preventDefault());
+
+    // ----- NAVIGATION -----
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+
+      if (pageId !== 'quizPage') {
+        if (window._quizMusic) {
+          window._quizMusic.stop();
+        }
+      } else {
+        if (window._quizMusic && quizActive) {
+          window._quizMusic.resume();
+        }
+      }
+    }
+
+    function showAdmin() { showPage('adminPanel'); }
+
+    // ----- LOGIN -----
+    $('startQuizBtn').addEventListener('click', async function() {
+      const name = $('userName').value.trim(),
+        phone = $('phoneNumber').value.trim(),
+        adm = $('admissionNo').value.trim(),
+        msg = $('userMessage').value.trim();
+      if (!name || !phone || !adm) { alert('Please fill all required fields.'); return; }
+      if (msg.length > 50) { alert('Message max 50 characters.'); return; }
+      const now = new Date(),
+        dateStr = now.toLocaleDateString('en-IN'),
+        timeStr = now.toLocaleTimeString('en-IN'),
+        device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobile' : 'Desktop';
+      currentUser = { name, phone, adm, msg, date: dateStr, time: timeStr, device };
+      try {
+        await db.collection('users').add({ ...currentUser, timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        if (msg) await db.collection('messages').add({ name, phone, adm, message: msg, date: dateStr, time: timeStr,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp() });
+        startQuiz();
+      } catch (e) { alert('Error saving data. Check Firebase.');
+        console.error(e); }
+    });
+
+    // ----- QUIZ -----
+    function startQuiz() {
+      showPage('quizPage');
+      quizActive = true;
+      timeLeft = 900;
+      selectedAnswers.fill(null);
+      renderQuestions();
+      updateProgress();
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) { clearInterval(timer);
+          autoCloseQuiz(); }
+      }, 1000);
+
+      if (window._quizMusic) {
+        window._quizMusic.start();
+        document.getElementById('musicToggle').classList.add('visible');
+      }
+    }
+
+    function renderQuestions() {
+      const container = $('quizCards');
+      container.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'question-card fade-in';
+        card.innerHTML = `<div class="question-text">${idx+1}. ${q.q}</div>
+          ${['a','b','c','d'].map((l,i) => `<button class="option-btn" data-q="${idx}" data-opt="${i}">${String.fromCharCode(65+i)}. ${q[l]}</button>`).join('')}`;
+        container.appendChild(card);
+        card.querySelectorAll('.option-btn').forEach(btn => btn.addEventListener('click', function(e) {
+          if (!quizActive) return;
+          const qIdx = parseInt(this.dataset.q),
+            opt = parseInt(this.dataset.opt);
+          selectedAnswers[qIdx] = opt;
+          document.querySelectorAll(`.question-card .option-btn[data-q="${qIdx}"]`).forEach(b => b.classList.remove(
+          'selected'));
+          this.classList.add('selected');
+          updateProgress();
+        }));
+      });
+    }
+
+    function updateProgress() {
+      const answered = selectedAnswers.filter(a => a !== null).length;
+      const pct = Math.round((answered / 35) * 100);
+      $('progressBar').style.width = pct + '%';
+      $('progressLabel').textContent = answered + ' / 35';
+    }
+
+    function updateTimer() {
+      const m = Math.floor(timeLeft / 60),
+        s = timeLeft % 60;
+      const el = $('timerDisplay');
+      el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+      if (timeLeft <= 60) el.classList.add('warning');
+      else el.classList.remove('warning');
+    }
+
+    function autoCloseQuiz() {
+      quizActive = false;
+      if (timer) clearInterval(timer);
+      selectedAnswers.fill(null);
+      showPage('timeoutPage');
+      if (window._quizMusic) window._quizMusic.stop();
+      history.pushState(null, '', location.href);
+      window.addEventListener('popstate', function(e) { history.pushState(null, '', location.href); });
+    }
+
+    // ----- SUBMIT -----
+    $('submitQuizBtn').addEventListener('click', function() {
+      if (!quizActive) return;
+      this.disabled = true;
+      quizActive = false;
+      if (timer) clearInterval(timer);
+      if (window._quizMusic) window._quizMusic.stop();
+      showPage('loadingPage');
+      setTimeout(() => { calculateResults(); }, 5000);
+    });
+
+    function calculateResults() {
+      let correct = 0,
+        wrong = 0,
+        skipped = 0;
+      const review = [];
+      questions.forEach((q, idx) => {
+        const ans = selectedAnswers[idx];
+        if (ans === null) { skipped++;
+          review.push(`${idx+1}. Skipped`); } else if (ans === q.correct) { correct++;
+          review.push(`${idx+1}. ✅ Correct`); } else { wrong++;
+          review.push(`${idx+1}. ❌ Wrong (Correct: ${String.fromCharCode(65+q.correct)})`); }
+      });
+      const percent = Math.round((correct / 35) * 100);
+      $('scoreDisplay').textContent = `${correct}/35`;
+      $('correctCount').textContent = correct;
+      $('wrongCount').textContent = wrong;
+      $('skippedCount').textContent = skipped;
+      $('percentDisplay').textContent = percent + '%';
+
+      let stars = '';
+      const filled = Math.floor(correct / 7);
+      for (let i = 0; i < 5; i++) stars += (i < filled) ? '⭐' : '☆';
+      $('starsDisplay').textContent = stars;
+
+      $('reviewAnswers').innerHTML = review.map(r => `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);">${r}</div>`).join(
+        '');
+
+      const resultData = { userId: currentUser?.adm || 'unknown', name: currentUser?.name, phone: currentUser?.phone,
+        score: correct, total: 35, date: new Date().toLocaleDateString('en-IN'), time: new Date()
+          .toLocaleTimeString('en-IN') };
+      db.collection('quizResults').add(resultData).catch(e => console.error);
+
+      const isWinner = (correct >= 32);
+      $('resultActionBtn').onclick = function() {
+        if (isWinner) {
+          // Use transaction-based winner creation
+          handleWinnerWithTransaction(correct);
+        } else {
+          showPage('nonWinnerPage');
+        }
+      };
+      showPage('resultPage');
+      $('submitQuizBtn').disabled = false;
+    }
+
+    // ----- TRANSACTION-BASED WINNER HANDLER (ATOMIC) -----
+    async function handleWinnerWithTransaction(score) {
+      try {
+        // 1. Get active redeem code (read-only, outside transaction)
+        const redeemSnap = await db.collection('settings')
+          .where('type', '==', 'redeemCode')
+          .where('status', '==', 'Active')
+          .limit(1)
+          .get();
+        if (redeemSnap.empty) {
+          alert('No active redeem code available. Please contact admin.');
+          showPage('nonWinnerPage');
+          return;
+        }
+        const redeemData = redeemSnap.docs[0].data();
+        const redeemCode = redeemData.code;
+        const redeemDocId = redeemSnap.docs[0].id;
+
+        // 2. Firestore transaction: atomic check-and-create
+        const result = await db.runTransaction(async (transaction) => {
+          // Check for any existing winner (Pending or Claimed)
+          const winnersSnapshot = await transaction.get(
+            db.collection('winners')
+              .where('redeemStatus', 'in', ['Pending', 'Claimed'])
+              .limit(1)
+          );
+
+          if (!winnersSnapshot.empty) {
+            // Winner already exists: return its data
+            const existingWinner = winnersSnapshot.docs[0].data();
+            return { existing: true, winnerData: existingWinner };
+          }
+
+          // No winner exists: create one
+          const now = new Date();
+          const winnerDocRef = db.collection('winners').doc();
+          const winnerPayload = {
+            name: currentUser.name,
+            phone: currentUser.phone,
+            admission: currentUser.adm,
+            score: score,
+            redeemCode: redeemCode,
+            redeemStatus: 'Pending',
+            date: now.toLocaleDateString('en-IN'),
+            time: now.toLocaleTimeString('en-IN'),
+            timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+            createdAt: now.toISOString()
+          };
+          transaction.set(winnerDocRef, winnerPayload);
+
+          // Mark the redeem code as used (optional)
+          transaction.update(db.collection('settings').doc(redeemDocId), {
+            status: 'Used',
+            usedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            usedBy: currentUser.name
+          });
+
+          return { existing: false, winnerData: winnerPayload, docRef: winnerDocRef };
+        });
+
+        // 3. Handle transaction result
+        if (result.existing) {
+          // Winner already exists: show locked page with winner name
+          firstWinnerData = result.winnerData;
+          showWinnerLocked(firstWinnerData);
+        } else {
+          // New winner created: show redeem code page
+          winnerRedeemCode = result.winnerData.redeemCode;
+          $('redeemCodeDisplay').textContent = winnerRedeemCode;
+          $('redeemCodeArea').classList.remove('hidden');
+          $('redeemClaimedMsg').classList.add('hidden');
+          $('winnerVerification').style.display = 'none'; // hide form
+          $('verifyWinnerBtn').disabled = true;
+          $('copySuccessMsg').classList.add('hidden');
+          $('continueToPlayBtn').classList.add('hidden');
+          $('copyRedeemBtn').style.display = 'inline-block';
+          showPage('winnerPage');
+          // Pre-fill winner info
+          $('winnerName').value = currentUser.name;
+          $('winnerPhone').value = currentUser.phone;
+        }
+      } catch (error) {
+        console.error('Transaction failed:', error);
+        // If transaction fails (e.g., due to contention), show locked page to be safe
+        // Fetch any existing winner to show the locked page
+        try {
+          const snap = await db.collection('winners').where('redeemStatus', 'in', ['Pending', 'Claimed']).limit(1).get();
+          if (!snap.empty) {
+            firstWinnerData = snap.docs[0].data();
+            showWinnerLocked(firstWinnerData);
+          } else {
+            alert('An error occurred. Please try again.');
+            showPage('nonWinnerPage');
+          }
+        } catch (e2) {
+          alert('An error occurred. Please try again.');
+          showPage('nonWinnerPage');
+        }
+      }
+    }
+
+    function showWinnerLocked(winnerData) {
+      $('lockedWinnerName').textContent = winnerData.name || 'Winner';
+      showPage('winnerLockedPage');
+    }
+
+    // ----- Copy & Continue (unchanged) -----
+    $('copyRedeemBtn').addEventListener('click', async function() {
+      if (!winnerRedeemCode) return;
+      try {
+        await navigator.clipboard.writeText(winnerRedeemCode);
+        const winnerSnap = await db.collection('winners')
+          .where('redeemCode', '==', winnerRedeemCode)
+          .where('redeemStatus', '==', 'Pending')
+          .limit(1)
+          .get();
+        if (!winnerSnap.empty) {
+          const doc = winnerSnap.docs[0];
+          await doc.ref.update({
+            copiedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            copied: true
+          });
+        }
+        this.style.display = 'none';
+        $('copySuccessMsg').classList.remove('hidden');
+        $('continueToPlayBtn').classList.remove('hidden');
+      } catch (e) {
+        alert('Copy failed. Please copy manually: ' + winnerRedeemCode);
+      }
+    });
+
+    $('continueToPlayBtn').addEventListener('click', function() {
+      window.location.href = 'https://play.google.com/store/paymentmethods?hl=en_IN';
+    });
+
+    $('winnerBackBtn').addEventListener('click', () => showPage('loginPage'));
+    $('nonWinnerBackBtn').addEventListener('click', () => showPage('loginPage'));
+    $('lockedBackBtn').addEventListener('click', () => showPage('loginPage'));
+
+    // ----- ADMIN (unchanged) -----
+    lockIcon.addEventListener('click', () => adminModal.style.display = 'flex');
+    $('adminModalClose').addEventListener('click', () => adminModal.style.display = 'none');
+    $('adminLoginBtn').addEventListener('click', function() {
+      if (adminPassInput.value === '111111') { adminModal.style.display = 'none';
+        showAdmin();
+        loadAdminDashboard(); } else alert('Wrong password.');
+    });
+
+    let adminTabs = document.querySelectorAll('.admin-tab');
+    adminTabs.forEach(tab => tab.addEventListener('click', function() {
+      adminTabs.forEach(t => t.classList.remove('active'));
+      this.classList.add('active');
+      const tabName = this.dataset.tab;
+      if (tabName === 'dashboard') loadAdminDashboard();
+      else if (tabName === 'users') loadAdminUsers();
+      else if (tabName === 'messages') loadAdminMessages();
+      else if (tabName === 'winners') loadAdminWinners();
+      else if (tabName === 'results') loadAdminResults();
+      else if (tabName === 'password') loadAdminPassword();
+      else if (tabName === 'redeem') loadAdminRedeem();
+    }));
+
+    // ----- ADMIN REDEEM CODE MANAGEMENT (unchanged) -----
+    async function loadAdminRedeem() {
+      const container = $('adminContent');
+      try {
+        const redeemData = await getActiveRedeemCode();
+        const code = redeemData?.code || '';
+        const status = redeemData?.status || 'Disabled';
+        const updatedAt = redeemData?.updatedAt?.toDate?.() || new Date();
+        const updatedBy = redeemData?.updatedBy || 'Admin';
+
+        container.innerHTML = `
+          <div style="max-width:600px;margin:0 auto;">
+            <h3>🎁 Redeem Code Management</h3>
+            <div style="background:rgba(255,255,255,0.04);padding:20px;border-radius:24px;margin:20px 0;">
+              <p><strong>Current Code:</strong> <span style="color:#fbbf24;font-size:1.4rem;font-weight:700;">${code || 'Not set'}</span></p>
+              <p><strong>Status:</strong> <span style="color:${status === 'Active' ? '#22c55e' : '#ef4444'};">${status}</span></p>
+              <p><strong>Last Updated:</strong> ${updatedAt.toLocaleString()}</p>
+              <p><strong>Updated By:</strong> ${updatedBy}</p>
+            </div>
+            <div class="input-group">
+              <label>Redeem Code</label>
+              <input id="redeemCodeInput" value="${code}" placeholder="Enter redeem code">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:15px 0;">
+              <button class="btn-sm" id="generateRedeemBtn" style="background:#fbbf24;color:#0b0f1e;">🎲 Generate Random</button>
+              <button class="btn-sm" id="saveRedeemBtn" style="background:#22c55e;color:#fff;">💾 Save</button>
+              <button class="btn-sm btn-danger" id="deleteRedeemBtn" style="background:#ef4444;color:#fff;">🗑️ Delete</button>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;">
+              <button class="btn-sm" id="enableRedeemBtn" style="background:#22c55e;color:#fff;">✅ Enable</button>
+              <button class="btn-sm btn-danger" id="disableRedeemBtn" style="background:#ef4444;color:#fff;">⛔ Disable</button>
+            </div>
+            <div id="redeemStatusMsg" style="margin-top:10px;"></div>
+          </div>
+        `;
+
+        document.getElementById('generateRedeemBtn').addEventListener('click', function() {
+          const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+          let result = '';
+          for (let i = 0; i < 16; i++) {
+            result += chars.charAt(Math.floor(Math.random() * chars.length));
+            if (i === 7) result += '-';
+          }
+          document.getElementById('redeemCodeInput').value = result;
+        });
+
+        document.getElementById('saveRedeemBtn').addEventListener('click', async function() {
+          const code = document.getElementById('redeemCodeInput').value.trim().toUpperCase();
+          if (!code || code.length < 8) { alert('Please enter a valid redeem code (min 8 characters).'); return; }
+          try {
+            const msg = document.getElementById('redeemStatusMsg');
+            msg.textContent = 'Saving...';
+            msg.style.color = '#fbbf24';
+
+            const snap = await db.collection('settings').where('type', '==', 'redeemCode').limit(1).get();
+            if (!snap.empty) {
+              const doc = snap.docs[0];
+              await doc.ref.update({
+                code: code,
+                status: 'Active',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: 'Admin'
+              });
+              currentRedeemDocId = doc.id;
+            } else {
+              const newDoc = await db.collection('settings').add({
+                type: 'redeemCode',
+                code: code,
+                status: 'Active',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: 'Admin'
+              });
+              currentRedeemDocId = newDoc.id;
+            }
+            msg.textContent = '✅ Redeem code saved successfully!';
+            msg.style.color = '#22c55e';
+            setTimeout(() => loadAdminRedeem(), 1000);
+          } catch (e) { alert('Error saving redeem code.');
+            console.error(e); }
+        });
+
+        document.getElementById('deleteRedeemBtn').addEventListener('click', async function() {
+          if (!confirm('Are you sure you want to delete the current redeem code?')) return;
+          try {
+            const snap = await db.collection('settings').where('type', '==', 'redeemCode').limit(1).get();
+            if (!snap.empty) {
+              await snap.docs[0].ref.delete();
+              currentRedeemDocId = null;
+              document.getElementById('redeemStatusMsg').textContent = '🗑️ Redeem code deleted.';
+              document.getElementById('redeemStatusMsg').style.color = '#ef4444';
+              setTimeout(() => loadAdminRedeem(), 1000);
+            } else {
+              alert('No redeem code found to delete.');
+            }
+          } catch (e) { alert('Error deleting redeem code.');
+            console.error(e); }
+        });
+
+        document.getElementById('enableRedeemBtn').addEventListener('click', async function() {
+          try {
+            const snap = await db.collection('settings').where('type', '==', 'redeemCode').limit(1).get();
+            if (!snap.empty) {
+              await snap.docs[0].ref.update({
+                status: 'Active',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: 'Admin'
+              });
+              document.getElementById('redeemStatusMsg').textContent = '✅ Redeem code enabled.';
+              document.getElementById('redeemStatusMsg').style.color = '#22c55e';
+              setTimeout(() => loadAdminRedeem(), 1000);
+            } else {
+              alert('No redeem code found. Please create one first.');
+            }
+          } catch (e) { alert('Error enabling redeem code.');
+            console.error(e); }
+        });
+
+        document.getElementById('disableRedeemBtn').addEventListener('click', async function() {
+          try {
+            const snap = await db.collection('settings').where('type', '==', 'redeemCode').limit(1).get();
+            if (!snap.empty) {
+              await snap.docs[0].ref.update({
+                status: 'Disabled',
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: 'Admin'
+              });
+              document.getElementById('redeemStatusMsg').textContent = '⛔ Redeem code disabled.';
+              document.getElementById('redeemStatusMsg').style.color = '#ef4444';
+              setTimeout(() => loadAdminRedeem(), 1000);
+            } else {
+              alert('No redeem code found.');
+            }
+          } catch (e) { alert('Error disabling redeem code.');
+            console.error(e); }
+        });
+
+      } catch (e) { container.innerHTML = 'Error loading redeem code management.'; }
+    }
+
+    async function getActiveRedeemCode() {
+      try {
+        const snap = await db.collection('settings').where('type', '==', 'redeemCode').limit(1).get();
+        if (!snap.empty) {
+          const doc = snap.docs[0];
+          currentRedeemDocId = doc.id;
+          return doc.data();
+        }
+        return null;
+      } catch (e) { console.error(e); return null; }
+    }
+
+    // ----- ADMIN OTHER TABS (unchanged) -----
+    async function loadAdminDashboard() {
+      const container = $('adminContent');
+      const now = new Date();
+      const days = ['ഞായർ', 'തിങ്കൾ', 'ചൊവ്വ', 'ബുധൻ', 'വ്യാഴം', 'വെള്ളി', 'ശനി'];
+      const periods = ['രാവിലെ', 'ഉച്ച', 'രാത്രി'];
+      let p = periods[0];
+      const h = now.getHours();
+      if (h >= 12 && h <= 16) p = periods[1];
+      else if (h > 16 || h < 1) p = periods[2];
+      const dayMal = days[now.getDay()];
+      let usersSnap, winnersSnap, messagesSnap, resultsSnap,
+        todayUsers = 0;
+      try {
+        usersSnap = await db.collection('users').get();
+        winnersSnap = await db.collection('winners').get();
+        messagesSnap = await db.collection('messages').get();
+        resultsSnap = await db.collection('quizResults').get();
+        const today = now.toLocaleDateString('en-IN');
+        usersSnap.docs.forEach(d => { if (d.data().date === today) todayUsers++; });
+      } catch (e) { console.error(e); }
+      container.innerHTML = `<div class="admin-stats">
+        <div class="stat-card">👥 Users <div class="stat-value">${usersSnap?.size||0}</div></div>
+        <div class="stat-card">📅 Today <div class="stat-value">${todayUsers}</div></div>
+        <div class="stat-card">🏆 Winners <div class="stat-value">${winnersSnap?.size||0}</div></div>
+        <div class="stat-card">📈 Results <div class="stat-value">${resultsSnap?.size||0}</div></div>
+        <div class="stat-card">💬 Messages <div class="stat-value">${messagesSnap?.size||0}</div></div>
+      </div><div style="display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;">
+        <span>🕒 IST: ${now.toLocaleTimeString('en-IN')}</span>
+        <span>📆 ${now.toLocaleDateString('en-IN')} • ${dayMal}</span>
+        <span>⏰ ${p}</span>
+      </div>`;
+    }
+
+    async function deleteDoc(collection, id, callback) {
+      if (!confirm('Are you sure you want to delete this record?')) return;
+      try {
+        await db.collection(collection).doc(id).delete();
+        if (callback) callback();
+        else alert('Deleted successfully.');
+      } catch (e) { alert('Error deleting.');
+        console.error(e); }
+    }
+
+    async function loadAdminUsers() {
+      const container = $('adminContent');
+      try {
+        const snap = await db.collection('users').orderBy('timestamp', 'desc').get();
+        let html =
+          `<div style="margin-bottom:10px;"><input id="userSearch" placeholder="Search..." style="padding:10px;border-radius:40px;background:#1e293b;border:1px solid #334155;color:#fff;width:100%;max-width:300px;"></div><table><tr><th>Name</th><th>Phone</th><th>Admission</th><th>Date</th><th>Time</th><th>Action</th></tr>`;
+        snap.docs.forEach(d => {
+          const data = d.data();
+          html +=
+            `<tr><td>${data.name||''}</td><td>${data.phone||''}</td><td>${data.adm||''}</td><td>${data.date||''}</td><td>${data.time||''}</td><td><button class="btn-sm btn-danger" data-id="${d.id}" data-col="users">Delete</button></td></tr>`;
+        });
+        html += '</table>';
+        container.innerHTML = html;
+        document.querySelectorAll('[data-col="users"]').forEach(btn => btn.addEventListener('click', function() {
+          deleteDoc('users', this.dataset.id, loadAdminUsers);
+        }));
+        document.getElementById('userSearch')?.addEventListener('input', function() {
+          const rows = document.querySelectorAll('#adminContent table tr');
+          const q = this.value.toLowerCase();
+          rows.forEach((r, i) => { if (i === 0) return;
+            r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none'; });
+        });
+      } catch (e) { container.innerHTML = 'Error loading users.'; }
+    }
+
+    async function loadAdminMessages() {
+      const container = $('adminContent');
+      try {
+        const snap = await db.collection('messages').orderBy('timestamp', 'desc').get();
+        let html =
+          `<div style="margin-bottom:10px;"><input id="msgSearch" placeholder="Search messages..." style="padding:10px;border-radius:40px;background:#1e293b;border:1px solid #334155;color:#fff;width:100%;max-width:300px;"></div><table><tr><th>Name</th><th>Phone</th><th>Admission</th><th>Message</th><th>Date</th><th>Time</th><th>Action</th></tr>`;
+        snap.docs.forEach(d => {
+          const data = d.data();
+          html +=
+            `<tr><td>${data.name||''}</td><td>${data.phone||''}</td><td>${data.adm||''}</td><td>${data.message||''}</td><td>${data.date||''}</td><td>${data.time||''}</td><td><button class="btn-sm btn-danger" data-id="${d.id}" data-col="messages">Delete</button></td></tr>`;
+        });
+        html += '</table>';
+        container.innerHTML = html;
+        document.querySelectorAll('[data-col="messages"]').forEach(btn => btn.addEventListener('click', function() {
+          deleteDoc('messages', this.dataset.id, loadAdminMessages);
+        }));
+        document.getElementById('msgSearch')?.addEventListener('input', function() {
+          const rows = document.querySelectorAll('#adminContent table tr');
+          const q = this.value.toLowerCase();
+          rows.forEach((r, i) => { if (i === 0) return;
+            r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none'; });
+        });
+      } catch (e) { container.innerHTML = 'Error loading messages.'; }
+    }
+
+    async function loadAdminWinners() {
+      const container = $('adminContent');
+      try {
+        const snap = await db.collection('winners').orderBy('timestamp', 'desc').get();
+        let html =
+          `<table><tr><th>Name</th><th>Phone</th><th>Score</th><th>Code</th><th>Status</th><th>Date</th><th>Time</th><th>Action</th></tr>`;
+        snap.docs.forEach(d => {
+          const data = d.data();
+          html +=
+            `<tr><td>${data.name||''}</td><td>${data.phone||''}</td><td>${data.score||''}</td><td>${data.redeemCode||''}</td><td>${data.redeemStatus||'Pending'}</td><td>${data.date||''}</td><td>${data.time||''}</td><td><button class="btn-sm btn-danger" data-id="${d.id}" data-col="winners">Delete</button></td></tr>`;
+        });
+        html += '</table>';
+        container.innerHTML = html;
+        document.querySelectorAll('[data-col="winners"]').forEach(btn => btn.addEventListener('click', function() {
+          deleteDoc('winners', this.dataset.id, loadAdminWinners);
+        }));
+      } catch (e) { container.innerHTML = 'Error loading winners.'; }
+    }
+
+    async function loadAdminResults() {
+      const container = $('adminContent');
+      try {
+        const snap = await db.collection('quizResults').orderBy('timestamp', 'desc').get();
+        let html =
+          `<table><tr><th>Name</th><th>Phone</th><th>Score</th><th>Date</th><th>Time</th><th>Action</th></tr>`;
+        snap.docs.forEach(d => {
+          const data = d.data();
+          html +=
+            `<tr><td>${data.name||''}</td><td>${data.phone||''}</td><td>${data.score||''}/${data.total||35}</td><td>${data.date||''}</td><td>${data.time||''}</td><td><button class="btn-sm btn-danger" data-id="${d.id}" data-col="quizResults">Delete</button></td></tr>`;
+        });
+        html += '</table>';
+        container.innerHTML = html;
+        document.querySelectorAll('[data-col="quizResults"]').forEach(btn => btn.addEventListener('click', function() {
+          deleteDoc('quizResults', this.dataset.id, loadAdminResults);
+        }));
+      } catch (e) { container.innerHTML = 'Error loading results.'; }
+    }
+
+    function loadAdminPassword() {
+      const container = $('adminContent');
+      container.innerHTML =
+        `<div style="max-width:400px;"><h3>Change Password</h3><div class="input-group"><label>New Password</label><input type="password" id="newPassInput" placeholder="Enter new password"></div><button class="btn-gold" id="savePassBtn">Save Password</button></div>`;
+      $('savePassBtn').addEventListener('click', async function() {
+        const newPass = $('newPassInput').value.trim();
+        if (!newPass || newPass.length < 4) { alert('Password must be at least 4 characters.'); return; }
+        try { await db.collection('settings').doc('admin').set({ password: newPass });
+          alert('Password updated!'); } catch (e) { alert('Error saving password.'); }
+      });
+    }
+
+    // ----- PREVENT BACK ON TIMEOUT -----
+    history.pushState(null, '', location.href);
+    window.addEventListener('popstate', function(e) {
+      if (document.getElementById('timeoutPage').style.display !== 'none') { history.pushState(null, '', location
+        .href); }
+    });
+
+    // initial
+    showPage('loginPage');
+  </script>
+</body>
+</html>
